@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Music</title>
+    <link rel="icon" href="data:,">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body class="min-h-screen bg-zinc-950 text-white">
+
+    <input id="folderInput" type="file" webkitdirectory directory multiple accept="audio/*" class="hidden">
+
+    <audio id="audioPlayer" preload="metadata"></audio>
+
+    <div class="flex min-h-screen">
+
+        <!-- Desktop Sidebar -->
+
+        <aside class="fixed inset-y-0 left-0 hidden w-64 border-r border-white/5 bg-zinc-950 lg:flex lg:flex-col">
+
+            <div class="flex h-20 items-center gap-3 px-6">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-600">
+                    <i data-lucide="music-2" class="h-5 w-5"></i>
+                </div>
+
+                <span class="text-xl font-bold">Pulse Music</span>
+            </div>
+
+            <nav class="flex-1 space-y-1 px-3">
+
+                <button data-page="home" class="nav-button active flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
+                    <i data-lucide="home" class="h-5 w-5"></i>
+                    <span>Home</span>
+                </button>
+
+                <button data-page="search" class="nav-button flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
+                    <i data-lucide="search" class="h-5 w-5"></i>
+                    <span>Search</span>
+                </button>
+
+                <button data-page="library" class="nav-button flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
+                    <i data-lucide="library" class="h-5 w-5"></i>
+                    <span>Your Library</span>
+                </button>
+
+                <button data-page="liked" class="nav-button flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
+                    <i data-lucide="heart" class="h-5 w-5"></i>
+                    <span>Liked Songs</span>
+                </button>
+
+                <button data-page="recent" class="nav-button flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
+                    <i data-lucide="history" class="h-5 w-5"></i>
+                    <span>Recently Played</span>
+                </button>
+
+                <div class="my-5 border-t border-white/5"></div>
+
+                <div class="flex items-center justify-between px-4 pb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-zinc-600">Playlists</span>
+
+                    <button id="createPlaylistButton" class="rounded-md p-1 text-zinc-500 hover:bg-white/5 hover:text-white">
+                        <i data-lucide="plus" class="h-4 w-4"></i>
+                    </button>
+                </div>
+
+                <div id="playlistList" class="space-y-1"></div>
+
+            </nav>
+
+            <div class="border-t border-white/5 p-4">
+
+                <button id="chooseFolderDesktop" class="flex w-full items-center justify-center gap-2 rounded-lg bg-white/5 px-4 py-3 text-sm font-medium hover:bg-white/10">
+                    <i data-lucide="folder-open" class="h-4 w-4"></i>
+                    <span>Choose Music Folder</span>
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Area -->
+
+        <main class="min-w-0 flex-1 lg:ml-64">
+
+            <!-- Header -->
+
+            <header class="sticky top-0 z-30 border-b border-white/5 bg-zinc-950/90 backdrop-blur-xl">
+
+                <div class="flex h-16 items-center gap-3 px-4 sm:px-6">
+
+                    <div class="relative flex-1">
+
+                        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"></i>
+
+                        <input id="searchInput" type="search" placeholder="Search songs, artists or albums..." class="h-10 w-full rounded-lg border border-white/5 bg-white/5 pl-10 pr-4 text-sm text-white placeholder:text-zinc-600 focus:border-purple-500/50 focus:bg-white/[0.07]">
+
+                    </div>
+
+                    <button id="chooseFolder" class="flex h-10 shrink-0 items-center gap-2 rounded-lg bg-purple-600 px-4 text-sm font-medium hover:bg-purple-500">
+                        <i data-lucide="folder-open" class="h-4 w-4"></i>
+                        <span class="hidden sm:inline">Music Folder</span>
+                    </button>
+
+                </div>
+
+            </header>
+
+            <!-- Page Content -->
+
+            <div id="content" class="min-h-[calc(100vh-64px)] px-4 pb-40 pt-6 sm:px-6 lg:px-8"></div>
+
+        </main>
+
+    </div>
+
+    <!-- Desktop Player -->
+
+    <div id="desktopPlayer" class="glass fixed bottom-0 left-64 right-0 z-40 hidden h-24 border-t border-white/5 lg:block"></div>
+
+    <!-- Mobile Player -->
+
+    <div id="mobilePlayer" class="glass fixed bottom-16 left-0 right-0 z-40 h-16 border-t border-white/5 lg:hidden"></div>
+
+    <!-- Mobile Navigation -->
+
+    <nav class="glass fixed bottom-0 left-0 right-0 z-50 flex h-16 border-t border-white/5 lg:hidden">
+
+        <button data-page="home" class="mobile-nav active flex flex-1 flex-col items-center justify-center gap-1">
+            <i data-lucide="home" class="h-5 w-5"></i>
+            <span class="text-[10px]">Home</span>
+        </button>
+
+        <button data-page="search" class="mobile-nav flex flex-1 flex-col items-center justify-center gap-1">
+            <i data-lucide="search" class="h-5 w-5"></i>
+            <span class="text-[10px]">Search</span>
+        </button>
+
+        <button data-page="library" class="mobile-nav flex flex-1 flex-col items-center justify-center gap-1">
+            <i data-lucide="library" class="h-5 w-5"></i>
+            <span class="text-[10px]">Library</span>
+        </button>
+
+        <button data-page="liked" class="mobile-nav flex flex-1 flex-col items-center justify-center gap-1">
+            <i data-lucide="heart" class="h-5 w-5"></i>
+            <span class="text-[10px]">Liked</span>
+        </button>
+
+        <button data-page="recent" class="mobile-nav flex flex-1 flex-col items-center justify-center gap-1">
+            <i data-lucide="history" class="h-5 w-5"></i>
+            <span class="text-[10px]">Recent</span>
+        </button>
+
+    </nav>
+
+    <!-- Song Row Template -->
+
+    <template id="songRowTemplate">
+
+        <div class="song-row group flex items-center gap-3 rounded-lg px-3 py-2">
+
+            <div class="w-8 shrink-0 text-center text-sm text-zinc-600">
+
+                <span class="song-number"></span>
+
+                <button class="song-play hidden h-8 w-8 items-center justify-center rounded-full bg-purple-600 text-white hover:bg-purple-500">
+                    <i data-lucide="play" class="h-4 w-4"></i>
+                </button>
+
+            </div>
+
+            <div class="song-info min-w-0 flex-1 cursor-pointer">
+
+                <p class="song-title truncate text-sm font-medium text-zinc-200"></p>
+
+                <p class="song-artist truncate text-xs text-zinc-500"></p>
+
+            </div>
+
+            <div class="hidden min-w-0 flex-1 md:block">
+
+                <p class="song-album truncate text-sm text-zinc-500"></p>
+
+            </div>
+
+            <button class="like-button shrink-0 rounded-full p-2 text-zinc-600 hover:text-purple-400">
+
+                <i data-lucide="heart" class="h-4 w-4"></i>
+
+            </button>
+
+            <span class="song-duration w-12 shrink-0 text-right text-xs text-zinc-600">0:00</span>
+
+        </div>
+
+    </template>
+
+    <!-- Song Card Template -->
+
+    <template id="songCardTemplate">
+
+        <div class="song-card group cursor-pointer">
+
+            <div class="relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-purple-600/40 to-indigo-900/40">
+
+                <div class="flex h-full items-center justify-center">
+
+                    <i data-lucide="music-2" class="h-12 w-12 text-white/20"></i>
+
+                </div>
+
+                <button class="card-play absolute bottom-3 right-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-purple-600 opacity-0 shadow-xl transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:bg-purple-500">
+
+                    <i data-lucide="play" class="h-4 w-4"></i>
+
+                </button>
+
+            </div>
+
+            <p class="card-title mt-3 truncate text-sm font-semibold text-zinc-200"></p>
+
+            <p class="card-artist mt-1 truncate text-xs text-zinc-500"></p>
+
+        </div>
+
+    </template>
+
+    <!-- Empty State Template -->
+
+    <template id="emptyStateTemplate">
+
+        <div class="py-16 text-center">
+
+            <i data-lucide="music" class="mx-auto mb-4 h-10 w-10 text-zinc-700"></i>
+
+            <p class="empty-message text-zinc-500"></p>
+
+        </div>
+
+    </template>
+
+    <!-- Playlist Card Template -->
+
+    <template id="playlistCardTemplate">
+
+        <button class="playlist-card flex w-full items-center gap-3 rounded-lg px-4 py-2 text-left hover:bg-white/5">
+
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/5">
+
+                <i data-lucide="list-music" class="h-4 w-4 text-zinc-500"></i>
+
+            </div>
+
+            <div class="min-w-0">
+
+                <p class="playlist-name truncate text-sm text-zinc-300"></p>
+
+                <p class="playlist-count text-xs text-zinc-600"></p>
+
+            </div>
+
+        </button>
+
+    </template>
+
+    <!-- Player Template -->
+
+    <template id="playerTemplate">
+
+        <div class="flex h-full items-center gap-4 px-4">
+
+            <div class="min-w-0 w-48">
+
+                <p class="player-title truncate text-sm font-semibold text-zinc-200">Nothing playing</p>
+
+                <p class="player-artist truncate text-xs text-zinc-500">Select a song</p>
+
+            </div>
+
+            <button class="player-like shrink-0 rounded-full p-2 text-zinc-600 hover:text-purple-400">
+
+                <i data-lucide="heart" class="h-4 w-4"></i>
+
+            </button>
+
+            <div class="flex items-center gap-3">
+
+                <button class="shuffle-button player-button text-zinc-500 hover:text-white">
+
+                    <i data-lucide="shuffle" class="h-4 w-4"></i>
+
+                </button>
+
+                <button class="previous-button player-button text-zinc-400 hover:text-white">
+
+                    <i data-lucide="skip-back" class="h-5 w-5"></i>
+
+                </button>
+
+                <button class="play-button flex h-10 w-10 items-center justify-center rounded-full bg-white text-black hover:bg-zinc-200">
+
+                    <i data-lucide="play" class="h-5 w-5"></i>
+
+                </button>
+
+                <button class="next-button player-button text-zinc-400 hover:text-white">
+
+                    <i data-lucide="skip-forward" class="h-5 w-5"></i>
+
+                </button>
+
+                <button class="repeat-button player-button text-zinc-500 hover:text-white">
+
+                    <i data-lucide="repeat" class="h-4 w-4"></i>
+
+                </button>
+
+            </div>
+
+            <div class="flex min-w-0 flex-1 items-center gap-3">
+
+                <span class="current-time w-10 text-right text-xs text-zinc-600">0:00</span>
+
+                <input type="range" min="0" max="100" value="0" class="progress-range min-w-0 flex-1">
+
+                <span class="duration-time w-10 text-xs text-zinc-600">0:00</span>
+
+            </div>
+
+            <div class="hidden items-center gap-2 xl:flex">
+
+                <i data-lucide="volume-2" class="h-4 w-4 text-zinc-500"></i>
+
+                <input type="range" min="0" max="1" step="0.01" value="1" class="volume-range w-24">
+
+            </div>
+
+        </div>
+
+    </template>
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+</html>
